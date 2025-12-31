@@ -10,6 +10,7 @@ import Reports from "./pages/Reports";
 import Issues from "./pages/Issues";
 import Analytics from "./pages/Analytics";
 import Team from "./pages/Team";
+import AuditLog from "./pages/AuditLog";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ const App = () => (
           <Route path="/issues" element={<Issues />} />
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/team" element={<Team />} />
+          <Route path="/audit" element={<AuditLog />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
