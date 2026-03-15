@@ -1,6 +1,9 @@
-import { Search, Bell, Calendar } from "lucide-react";
+import { Search, Bell, Calendar, LogOut } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useAuthContext } from "@/components/auth/AuthProvider";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 
 interface DashboardHeaderProps {
   title: string;
