@@ -3,6 +3,10 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import Login from "./pages/Login";
+import ResetPassword from "./pages/ResetPassword";
 import Index from "./pages/Index";
 import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
@@ -21,18 +25,21 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/projects/:id" element={<ProjectDetail />} />
-          <Route path="/reports" element={<Reports />} />
-          <Route path="/issues" element={<Issues />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/team" element={<Team />} />
-          <Route path="/audit" element={<AuditLog />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/" element={<ProtectedRoute allowedRoles={["director", "manager"]}><Index /></ProtectedRoute>} />
+            <Route path="/projects" element={<ProtectedRoute allowedRoles={["director", "manager"]}><Projects /></ProtectedRoute>} />
+            <Route path="/projects/:id" element={<ProtectedRoute allowedRoles={["director", "manager"]}><ProjectDetail /></ProtectedRoute>} />
+            <Route path="/reports" element={<ProtectedRoute allowedRoles={["director", "manager"]}><Reports /></ProtectedRoute>} />
+            <Route path="/issues" element={<ProtectedRoute allowedRoles={["director", "manager"]}><Issues /></ProtectedRoute>} />
+            <Route path="/analytics" element={<ProtectedRoute allowedRoles={["director", "manager"]}><Analytics /></ProtectedRoute>} />
+            <Route path="/team" element={<ProtectedRoute allowedRoles={["director", "manager"]}><Team /></ProtectedRoute>} />
+            <Route path="/audit" element={<ProtectedRoute allowedRoles={["director"]}><AuditLog /></ProtectedRoute>} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
