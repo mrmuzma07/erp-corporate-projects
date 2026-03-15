@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { DashboardHeader } from "@/components/layout/DashboardHeader";
@@ -11,72 +12,35 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, Plus, Filter, Grid, List } from "lucide-react";
-
-const projects = [
-  {
-    id: "1",
-    name: "Pembangunan Jalan Tol Semarang-Solo",
-    location: "Semarang, Jawa Tengah",
-    progress: 75,
-    status: "on-track" as const,
-    budget: { used: 450000000000, total: 600000000000 },
-    teamSize: 24,
-    dueDate: "Mar 2026",
-  },
-  {
-    id: "2",
-    name: "Renovasi Gedung Perkantoran Jakarta",
-    location: "Jakarta Selatan",
-    progress: 45,
-    status: "at-risk" as const,
-    budget: { used: 180000000000, total: 200000000000 },
-    teamSize: 15,
-    dueDate: "Jun 2025",
-  },
-  {
-    id: "3",
-    name: "Konstruksi Jembatan Surabaya",
-    location: "Surabaya, Jawa Timur",
-    progress: 30,
-    status: "delayed" as const,
-    budget: { used: 120000000000, total: 350000000000 },
-    teamSize: 32,
-    dueDate: "Dec 2025",
-  },
-  {
-    id: "4",
-    name: "Pembangunan Pelabuhan Makassar",
-    location: "Makassar, Sulawesi Selatan",
-    progress: 92,
-    status: "on-track" as const,
-    budget: { used: 780000000000, total: 850000000000 },
-    teamSize: 45,
-    dueDate: "Feb 2025",
-  },
-  {
-    id: "5",
-    name: "Konstruksi Bandara Internasional Bali",
-    location: "Bali",
-    progress: 60,
-    status: "on-track" as const,
-    budget: { used: 1200000000000, total: 2000000000000 },
-    teamSize: 120,
-    dueDate: "Dec 2026",
-  },
-  {
-    id: "6",
-    name: "Pembangunan PLTA Kalimantan",
-    location: "Kalimantan Timur",
-    progress: 25,
-    status: "on-track" as const,
-    budget: { used: 500000000000, total: 1500000000000 },
-    teamSize: 85,
-    dueDate: "Jun 2027",
-  },
-];
+import { Search, Plus, Filter, Grid, List, Loader2 } from "lucide-react";
+import { useProjects, mapProjectStatus } from "@/hooks/use-projects";
 
 const ProjectsPage = () => {
+  const { data: projects, isLoading, error } = useProjects();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filteredProjects = (projects ?? []).filter((p) => {
+    const matchesSearch =
+      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (p.location ?? "").toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStatus = statusFilter === "all" || p.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const projectCards = filteredProjects.map((p) => ({
+    id: p.id,
+    name: p.name,
+    location: p.location ?? "-",
+    progress: p.progress,
+    status: mapProjectStatus(p.status),
+    budget: { used: Number(p.spent_budget), total: Number(p.budget) },
+    teamSize: 0,
+    dueDate: p.due_date
+      ? new Date(p.due_date).toLocaleDateString("id-ID", { month: "short", year: "numeric" })
+      : "-",
+  }));
+
   return (
     <DashboardLayout>
       <DashboardHeader title="Projects" subtitle="Kelola semua proyek perusahaan" />
@@ -95,32 +59,22 @@ const ProjectsPage = () => {
               type="search"
               placeholder="Cari proyek..."
               className="pl-9"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
 
-          <Select defaultValue="all">
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Semua Status</SelectItem>
-              <SelectItem value="on-track">On Track</SelectItem>
-              <SelectItem value="at-risk">At Risk</SelectItem>
-              <SelectItem value="delayed">Delayed</SelectItem>
+              <SelectItem value="planning">Planning</SelectItem>
+              <SelectItem value="in_progress">In Progress</SelectItem>
+              <SelectItem value="on_hold">On Hold</SelectItem>
               <SelectItem value="completed">Completed</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select defaultValue="all">
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Location" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Semua Lokasi</SelectItem>
-              <SelectItem value="jakarta">Jakarta</SelectItem>
-              <SelectItem value="jawa-tengah">Jawa Tengah</SelectItem>
-              <SelectItem value="jawa-timur">Jawa Timur</SelectItem>
-              <SelectItem value="sulawesi">Sulawesi</SelectItem>
+              <SelectItem value="cancelled">Cancelled</SelectItem>
             </SelectContent>
           </Select>
 
@@ -143,12 +97,35 @@ const ProjectsPage = () => {
           </Button>
         </motion.div>
 
+        {/* Loading state */}
+        {isLoading && (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        )}
+
+        {/* Error state */}
+        {error && (
+          <div className="text-center py-12">
+            <p className="text-destructive">Gagal memuat data proyek</p>
+          </div>
+        )}
+
+        {/* Empty state */}
+        {!isLoading && !error && projectCards.length === 0 && (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">Belum ada proyek</p>
+          </div>
+        )}
+
         {/* Projects Grid */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project, index) => (
-            <ProjectCard key={project.id} project={project} delay={index} />
-          ))}
-        </div>
+        {!isLoading && projectCards.length > 0 && (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {projectCards.map((project, index) => (
+              <ProjectCard key={project.id} project={project} delay={index} />
+            ))}
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );
