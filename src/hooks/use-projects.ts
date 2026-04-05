@@ -31,6 +31,23 @@ export function mapProjectStatus(status: Project["status"]): "on-track" | "at-ri
   }
 }
 
+export function useProject(id: string | undefined) {
+  return useQuery({
+    queryKey: ["projects", id],
+    queryFn: async () => {
+      if (!id) return null;
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw error;
+      return data as Project | null;
+    },
+    enabled: !!id,
+  });
+}
+
 export function useProjects() {
   const query = useQuery({
     queryKey: ["projects"],
